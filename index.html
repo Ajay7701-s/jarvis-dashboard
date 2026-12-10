@@ -35,6 +35,10 @@ h1{font-family:Impact,"Arial Narrow",system-ui,sans-serif;font-size:clamp(36px,8
 button{border:1px solid rgba(186,255,191,.55);border-radius:999px;background:rgba(0,0,0,.58);color:#efffea;padding:10px 16px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;backdrop-filter:blur(8px)}
 button:active{transform:scale(.97)}
 .note{font-size:9px;color:rgba(255,255,255,.68);letter-spacing:.08em}
+.youtubeWrap{width:min(320px,88vw);height:200px;border:1px solid rgba(186,255,191,.45);border-radius:12px;overflow:hidden;background:#000;box-shadow:0 0 20px rgba(74,255,111,.16)}
+.youtubeWrap[hidden]{display:none}
+.youtubeWrap iframe{display:block;width:100%;height:200px;border:0}
+@media(max-height:760px){.youtubeWrap{height:160px}.youtubeWrap iframe{height:160px}}
 @media(max-height:650px){main{padding-top:12px}.center{padding:8px}.quote{margin-top:12px}.aura{width:min(62vh,480px)}h1{margin-bottom:12px}}
 </style>
 </head>
@@ -57,10 +61,21 @@ button:active{transform:scale(.97)}
   <div class="bottom">
     <div class="target">Target // 17 December 2026 · 00:00 IST</div>
     <div class="controls">
-      <button id="soundBtn" type="button">Enable countdown sound</button>
+      <button id="soundBtn" type="button">Enable clock sound</button>
       <button id="muteBtn" type="button">Mute</button>
+      <button id="youtubeBtn" type="button">Play original Doomsday clock</button>
     </div>
-    <div class="note" id="soundNote">Sound starts only after you tap Enable — Safari blocks autoplay.</div>
+    <div class="youtubeWrap" id="youtubeWrap" hidden>
+      <iframe id="youtubePlayer"
+        title="AVENGERS: DOOMSDAY CLOCK livestream"
+        width="320" height="200"
+        src=""
+        allow="autoplay; encrypted-media; picture-in-picture"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allowfullscreen></iframe>
+    </div>
+    <div class="note" id="soundNote">Tap Enable for the built-in tick-tock, or play the original YouTube clock.</div>
+    <div class="note" id="youtubeNote">YouTube playback follows the stream and is not synchronized to the countdown.</div>
   </div>
 </main>
 <script>
@@ -78,6 +93,28 @@ button:active{transform:scale(.97)}
   const quoteEl=document.getElementById("quote");
   const soundBtn=document.getElementById("soundBtn");
   const muteBtn=document.getElementById("muteBtn");
+  const youtubeBtn=document.getElementById("youtubeBtn");
+  const youtubeWrap=document.getElementById("youtubeWrap");
+  const youtubePlayer=document.getElementById("youtubePlayer");
+  let youtubeLoaded=false;
+  youtubeBtn.addEventListener("click",()=>{
+    if(!youtubeLoaded){
+      // Load the original YouTube livestream only after the user taps.
+      youtubePlayer.src="https://www.youtube.com/embed/f17J3AXVK5w?autoplay=1&playsinline=1&rel=0";
+      youtubeLoaded=true;
+      youtubeWrap.hidden=false;
+      youtubeBtn.textContent="Hide YouTube clock";
+      document.getElementById("youtubeNote").textContent="Original YouTube player. Use its controls to pause or adjust volume; stream timing may differ from the countdown.";
+    }else{
+      youtubeWrap.hidden=!youtubeWrap.hidden;
+      youtubeBtn.textContent=youtubeWrap.hidden?"Show YouTube clock":"Hide YouTube clock";
+      if(youtubeWrap.hidden){
+        youtubePlayer.src="";
+        youtubeLoaded=false;
+        youtubeBtn.textContent="Play original Doomsday clock";
+      }
+    }
+  });
   function tone(freq, start, duration, volume, type="sine", endFreq=null){
     const osc=audioCtx.createOscillator(), gain=audioCtx.createGain();
     osc.type=type;
@@ -89,28 +126,42 @@ button:active{transform:scale(.97)}
     osc.connect(gain); gain.connect(audioCtx.destination);
     osc.start(start); osc.stop(start+duration+.03);
   }
-  function impact(start, strength=1){
-    // Original synthesized cinematic impact: low boom + metallic upper partials.
-    tone(74,start,.62,.12*strength,"sine",34);
-    tone(146,start,.34,.045*strength,"triangle",62);
-    tone(420,start+.018,.22,.018*strength,"sawtooth",155);
-  }
-  function cinematicTick(remaining){
+  function clockTick(second, finalPhase=false){
     if(!soundOn || !audioCtx) return;
     const t=audioCtx.currentTime;
-    if(remaining>10){
-      // Subtle two-note, low-frequency pulse.
-      tone(92,t,.18,.035,"sine",58);
-      tone(138,t+.11,.16,.022,"triangle",82);
-    } else if(remaining>1){
-      // Final ten seconds: rising tension with a deep hit and bright warning note.
-      impact(t,.72);
-      tone(520+(10-remaining)*42,t+.045,.2,.032,"triangle",760+(10-remaining)*34);
-    } else if(remaining===1){
-      impact(t,.95);
-      tone(880,t+.08,.55,.055,"sawtooth",220);
-      tone(110,t,.9,.09,"sine",38);
-    }
+    // Alternating wooden clock ticks: a crisp high tick, then a slightly lower tock.
+    const isTick = second % 2 === 0;
+    const freq = isTick ? (finalPhase ? 1050 : 820) : (finalPhase ? 720 : 610);
+    const osc=audioCtx.createOscillator(), gain=audioCtx.createGain();
+    osc.type="triangle";
+    osc.frequency.setValueAtTime(freq,t);
+    osc.frequency.exponentialRampToValueAtTime(freq*.58,t+.045);
+    gain.gain.setValueAtTime(.0001,t);
+    gain.gain.exponentialRampToValueAtTime(finalPhase?.095:.055,t+.004);
+    gain.gain.exponentialRampToValueAtTime(.0001,t+.085);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(t); osc.stop(t+.095);
+    // Tiny wooden body resonance gives the tick a clock-like character.
+    const body=audioCtx.createOscillator(), bodyGain=audioCtx.createGain();
+    body.type="sine"; body.frequency.setValueAtTime(isTick?185:155,t);
+    bodyGain.gain.setValueAtTime(.0001,t);
+    bodyGain.gain.exponentialRampToValueAtTime(finalPhase?.025:.014,t+.006);
+    bodyGain.gain.exponentialRampToValueAtTime(.0001,t+.11);
+    body.connect(bodyGain); bodyGain.connect(audioCtx.destination);
+    body.start(t); body.stop(t+.12);
+  }
+  function clockChime(){
+    if(!soundOn || !audioCtx) return;
+    const t=audioCtx.currentTime;
+    [523.25,659.25,783.99].forEach((f,i)=>{
+      const osc=audioCtx.createOscillator(), gain=audioCtx.createGain();
+      osc.type="sine"; osc.frequency.setValueAtTime(f,t+i*.16);
+      gain.gain.setValueAtTime(.0001,t+i*.16);
+      gain.gain.exponentialRampToValueAtTime(.075,t+i*.16+.025);
+      gain.gain.exponentialRampToValueAtTime(.0001,t+i*.16+1.15);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(t+i*.16); osc.stop(t+i*.16+1.2);
+    });
   }
   function tick(){
     const now=Date.now(), diff=Math.max(0,target-now);
@@ -120,10 +171,10 @@ button:active{transform:scale(.97)}
     ids[1].textContent=String(vals[1]).padStart(2,"0");
     ids[2].textContent=String(vals[2]).padStart(2,"0");
     ids[3].textContent=String(vals[3]).padStart(2,"0");
-    if(total!==lastSecond && soundOn){
-      if(total<=10 && total>0){cinematicTick(total);}
-      else if(total>10 && total%2===0){cinematicTick(total);}
+    if(total!==lastSecond && soundOn && total>0){
+      clockTick(total, total<=10);
     }
+    if(total===0 && lastSecond!==0 && soundOn){clockChime();}
     lastSecond=total;
     if(total===0){quoteEl.textContent="The moment has arrived."; }
   }
@@ -132,13 +183,13 @@ button:active{transform:scale(.97)}
       audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
       await audioCtx.resume(); soundOn=true;
       soundBtn.textContent="Sound enabled";
-      document.getElementById("soundNote").textContent="Cinematic bass pulses, metallic impacts and a rising final-ten-second alert.";
-      // Short cinematic sound-check on activation.
-      impact(audioCtx.currentTime,.48);
-      tone(392,audioCtx.currentTime+.04,.32,.025,"triangle",587);
+      document.getElementById("soundNote").textContent="Classic alternating tick-tock every second; louder ticks during the final 10 seconds and a chime at zero.";
+      // Two-note tick-tock sound check.
+      clockTick(2,false);
+      setTimeout(()=>clockTick(1,false),180);
     }catch(e){document.getElementById("soundNote").textContent="Audio is unavailable in this browser.";}
   });
-  muteBtn.addEventListener("click",()=>{soundOn=false;soundBtn.textContent="Enable countdown sound";document.getElementById("soundNote").textContent="Sound muted."});
+  muteBtn.addEventListener("click",()=>{soundOn=false;soundBtn.textContent="Enable clock sound";document.getElementById("soundNote").textContent="Sound muted."});
   setInterval(()=>{quoteEl.textContent=quotes[Math.floor(Date.now()/12000)%quotes.length]},12000);
   tick(); setInterval(tick,250);
 })();
