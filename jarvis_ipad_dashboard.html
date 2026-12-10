@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07111d">
+<title>JARVIS // Personal Interface</title>
+<style>
+:root{--bg:#050b13;--panel:rgba(10,25,39,.82);--line:rgba(66,211,255,.24);--cyan:#55dcff;--blue:#248dff;--muted:#8ba9bb;--text:#e8f8ff;--glow:0 0 24px rgba(37,183,255,.14)}
+*{box-sizing:border-box} body{margin:0;background:radial-gradient(ellipse at 50% -15%,#12304a 0,#07111d 48%,#03070d 100%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom);letter-spacing:.02em}
+main{max-width:1050px;margin:auto;padding:18px 0 28px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.brand{font-size:12px;letter-spacing:.25em;color:var(--cyan);font-weight:800}.status{font-size:10px;color:#85e8b5;letter-spacing:.16em}.status:before{content:"";display:inline-block;width:7px;height:7px;background:#63e6a2;border-radius:50%;margin-right:7px;box-shadow:0 0 10px #63e6a2}
+.hero{border:1px solid var(--line);border-radius:22px;background:linear-gradient(135deg,rgba(17,49,71,.88),rgba(5,16,28,.92));padding:22px;box-shadow:var(--glow);position:relative;overflow:hidden}.hero:after{content:"";position:absolute;width:190px;height:190px;border:1px solid rgba(85,220,255,.13);border-radius:50%;right:-75px;top:-95px;box-shadow:0 0 0 18px rgba(85,220,255,.025),0 0 0 38px rgba(85,220,255,.02)}
+.eyebrow{font-size:10px;color:var(--muted);letter-spacing:.22em}.clock{font-size:clamp(48px,11vw,78px);font-weight:250;letter-spacing:-.06em;line-height:1.05;margin:8px 0 3px;text-shadow:0 0 24px rgba(85,220,255,.25)}.date{font-size:13px;color:#b5d4e3}.herofoot{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-top:20px;font-size:10px;color:var(--cyan);letter-spacing:.15em}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--glow);min-width:0}.wide{grid-column:1/-1}.cardhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}.cardtitle{font-size:10px;color:var(--cyan);letter-spacing:.19em;font-weight:800}.tag{font-size:9px;color:var(--muted);border:1px solid rgba(139,169,187,.25);padding:4px 7px;border-radius:20px}
+.weatherbig{font-size:35px;font-weight:300}.weatherdesc{font-size:12px;color:#b5d4e3;margin-top:3px}.weatherrow{display:flex;justify-content:space-between;align-items:end;gap:10px}.weatherdetails{font-size:11px;color:var(--muted);line-height:1.9;text-align:right}.fieldrow{display:flex;gap:7px;margin-top:12px}.fieldrow input,.fieldrow button,.btn{border:1px solid var(--line);border-radius:10px;background:#0b1c2b;color:var(--text);padding:10px 11px;font-size:12px}.fieldrow input{min-width:0;flex:1}.fieldrow button,.btn{color:var(--cyan);cursor:pointer}
+.doom-count{border:1px solid rgba(85,220,255,.28);border-radius:14px;padding:13px;margin:2px 0 13px;background:linear-gradient(135deg,rgba(16,55,78,.72),rgba(4,17,30,.8));box-shadow:inset 0 0 22px rgba(37,183,255,.07)}.doom-label{font-size:9px;letter-spacing:.2em;color:var(--muted)}.doom-title{font-size:15px;font-weight:700;letter-spacing:.12em;color:var(--cyan);margin:5px 0 11px}.doom-units{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.doom-unit{text-align:center;background:rgba(2,10,18,.55);border:1px solid rgba(85,220,255,.15);border-radius:9px;padding:8px 3px}.doom-number{font-size:clamp(20px,5vw,29px);font-variant-numeric:tabular-nums;font-weight:300;color:#e8f8ff;line-height:1.1}.doom-caption{font-size:8px;letter-spacing:.12em;color:var(--muted);margin-top:4px}.doom-target{font-size:10px;color:var(--muted);margin-top:10px}.countitem{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid rgba(66,211,255,.12);padding:10px 0}.countitem:first-of-type{border-top:0}.countname{font-size:12px}.countdays{font-size:19px;color:var(--cyan);font-weight:300;white-space:nowrap}.small{font-size:10px;color:var(--muted)}.empty{font-size:12px;color:var(--muted);padding:6px 0}
+.quickgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.quick{display:flex;flex-direction:column;align-items:center;gap:8px;text-decoration:none;color:var(--text);background:#0a1a29;border:1px solid rgba(66,211,255,.18);border-radius:13px;padding:13px 5px;font-size:10px}.quick span:first-child{font-size:21px}
+.musicrow{display:flex;gap:8px;flex-wrap:wrap}.musicrow a,.musicrow button{flex:1;min-width:95px;text-align:center;text-decoration:none;border:1px solid var(--line);border-radius:11px;padding:11px 8px;background:#0b1c2b;color:var(--cyan);font-size:11px}.musicnote{font-size:10px;color:var(--muted);line-height:1.6;margin-top:11px}
+.footer{text-align:center;color:#527487;font-size:9px;letter-spacing:.17em;margin-top:18px}
+@media(max-width:390px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.hero{padding:18px}.quickgrid{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<main>
+ <div class="top"><div class="brand">J.A.R.V.I.S. <span style="color:#6f8da0">// PERSONAL SYSTEM</span></div><div class="status">SYSTEM ONLINE</div></div>
+ <section class="hero">
+  <div class="eyebrow">LOCAL TIME // INDIA</div><div class="clock" id="clock">--:--:--</div><div class="date" id="date">Loading date…</div>
+  <div class="herofoot"><span>PERSONAL COMMAND INTERFACE</span><span id="dayprogress">DAY --%</span></div>
+ </section>
+ <div class="grid">
+  <section class="card">
+   <div class="cardhead"><div class="cardtitle">WEATHER INTELLIGENCE</div><span class="tag" id="weatherstatus">LIVE</span></div>
+   <div class="weatherrow"><div><div class="weatherbig" id="temp">--°</div><div class="weatherdesc" id="weatherdesc">Fetching conditions…</div></div><div class="weatherdetails" id="weatherdetails">Humidity --<br>Wind --</div></div>
+   <div class="fieldrow"><input id="city" value="Bengaluru" aria-label="Weather city"><button id="weatherbtn">UPDATE</button></div>
+  </section>
+  <section class="card">
+   <div class="cardhead"><div class="cardtitle">COUNTDOWN TRACKER</div><span class="tag">LOCAL</span></div>
+   <div class="doom-count" id="doomcount" aria-live="off">
+    <div class="doom-label">PRIMARY EVENT // LIVE COUNTDOWN</div>
+    <div class="doom-title">DOOMSDAY</div>
+    <div class="doom-units">
+     <div class="doom-unit"><div class="doom-number" id="doomdays">--</div><div class="doom-caption">DAYS</div></div>
+     <div class="doom-unit"><div class="doom-number" id="doomhours">--</div><div class="doom-caption">HOURS</div></div>
+     <div class="doom-unit"><div class="doom-number" id="doomminutes">--</div><div class="doom-caption">MINUTES</div></div>
+     <div class="doom-unit"><div class="doom-number" id="doomseconds">--</div><div class="doom-caption">SECONDS</div></div>
+    </div>
+    <div class="doom-target" id="doomtarget">TARGET // 17 DEC 2026 · 00:00 LOCAL TIME</div>
+   </div>
+   <div id="countdowns"></div>
+   <div class="fieldrow"><input id="eventname" placeholder="Event name" aria-label="Event name"><input id="eventdate" type="date" aria-label="Event date" style="max-width:135px"><button id="addcount">+</button></div>
+  </section>
+  <section class="card wide">
+   <div class="cardhead"><div class="cardtitle">AI ASSISTANT LINK</div><span class="tag">QUICK ACCESS</span></div>
+   <div class="quickgrid">
+    <a class="quick" href="https://chatgpt.com/" target="_blank" rel="noopener"><span>✦</span><span>ChatGPT</span></a>
+    <a class="quick" href="https://claude.ai/" target="_blank" rel="noopener"><span>◈</span><span>Claude</span></a>
+    <a class="quick" href="https://gemini.google.com/" target="_blank" rel="noopener"><span>✧</span><span>Gemini</span></a>
+   </div>
+  </section>
+  <section class="card wide">
+   <div class="cardhead"><div class="cardtitle">AUDIO CONTROL DECK</div><span class="tag">MUSIC APPS</span></div>
+   <div class="musicrow">
+    <a href="https://music.apple.com/" target="_blank" rel="noopener">♫ Apple Music</a>
+    <a href="https://open.spotify.com/" target="_blank" rel="noopener">◖ Spotify</a>
+    <button id="tonebtn">▶ Ambient tone</button>
+   </div>
+   <div class="musicnote">Safari cannot directly control playback inside the separate Apple Music or Spotify apps. The links open their web players. Ambient tone plays locally in this page.</div>
+  </section>
+ </div>
+ <div class="footer">JARVIS INTERFACE // BUILT FOR IPAD // V1.1</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function tick(){
+ const now=new Date();
+ $('clock').textContent=new Intl.DateTimeFormat('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(now);
+ $('date').textContent=new Intl.DateTimeFormat('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(now);
+ const start=new Date(now.getFullYear(),0,1), end=new Date(now.getFullYear()+1,0,1);
+ $('dayprogress').textContent='YEAR '+Math.floor((now-start)/(end-start)*100)+'%';
+}
+tick();setInterval(tick,1000);
+const weatherCodes={0:'Clear sky',1:'Mainly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Rime fog',51:'Light drizzle',53:'Drizzle',55:'Heavy drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',71:'Light snow',80:'Rain showers',81:'Rain showers',82:'Heavy showers',95:'Thunderstorm'};
+async function weather(){
+ const city=$('city').value.trim()||'Bengaluru'; $('weatherstatus').textContent='LOADING';
+ try{
+  const g=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(city)+'&count=1&language=en&format=json');
+  const gj=await g.json(); if(!gj.results?.length)throw Error('City not found');
+  const p=gj.results[0];
+  const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p.latitude}&longitude=${p.longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&timezone=auto`);
+  const j=await r.json(),c=j.current;
+  $('temp').textContent=Math.round(c.temperature_2m)+'°';
+  $('weatherdesc').textContent=(weatherCodes[c.weather_code]||'Current conditions')+' · '+p.name;
+  $('weatherdetails').innerHTML='Feels '+Math.round(c.apparent_temperature)+'°<br>Humidity '+c.relative_humidity_2m+'%<br>Wind '+Math.round(c.wind_speed_10m)+' km/h';
+  $('weatherstatus').textContent='LIVE';
+ }catch(e){$('weatherdesc').textContent='Weather unavailable — check connection';$('weatherstatus').textContent='OFFLINE';}
+}
+$('weatherbtn').onclick=weather;weather();
+const DOOM_EVENT={name:'Doomsday',date:'2026-12-17',id:'jarvis-doomsday'};
+const STORAGE_KEY='jarvis-countdowns';
+let events;
+try{events=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');if(!Array.isArray(events))events=[];}catch(e){events=[];}
+// Seed Doomsday once, without duplicating it on subsequent page loads.
+if(!events.some(e=>e.id===DOOM_EVENT.id||((e.name||'').toLowerCase()==='doomsday'&&e.date===DOOM_EVENT.date))){
+ events.unshift({...DOOM_EVENT});
+ localStorage.setItem(STORAGE_KEY,JSON.stringify(events));
+}
+function saveEvents(){localStorage.setItem(STORAGE_KEY,JSON.stringify(events));renderEvents();tickCountdowns();}
+function renderEvents(){
+ const host=$('countdowns');host.innerHTML='';
+ const extras=events.filter(e=>e.id!==DOOM_EVENT.id);
+ if(!extras.length){host.innerHTML='<div class="empty">Doomsday is pinned above. Add more events below.</div>';return;}
+ extras.forEach((e,i)=>{
+  const target=new Date(e.date+'T00:00:00');
+  const remaining=target.getTime()-Date.now();
+  const total=Math.max(0,remaining);
+  const days=Math.floor(total/86400000);
+  const el=document.createElement('div');el.className='countitem';
+  const left=document.createElement('div');const name=document.createElement('div');name.className='countname';name.textContent=e.name;const date=document.createElement('div');date.className='small';date.textContent=e.date;left.append(name,date);
+  const right=document.createElement('div');right.style.display='flex';right.style.alignItems='center';right.style.gap='8px';
+  const value=document.createElement('div');value.className='countdays';value.textContent=remaining<=0?'PASSED':days+'d';
+  const del=document.createElement('button');del.textContent='×';del.className='btn';del.style.padding='5px 9px';del.setAttribute('aria-label','Delete '+e.name);del.onclick=()=>{const actual=events.indexOf(e);if(actual>=0){events.splice(actual,1);saveEvents();}};
+  right.append(value,del);el.append(left,right);host.append(el);
+ });
+}
+function tickCountdowns(){
+ const target=new Date(DOOM_EVENT.date+'T00:00:00').getTime();
+ let diff=target-Date.now();
+ if(diff<=0){
+  ['doomdays','doomhours','doomminutes','doomseconds'].forEach(id=>$(id).textContent='00');
+  $('doomtarget').textContent='DOOMSDAY // TARGET DATE REACHED';
+ }else{
+  const days=Math.floor(diff/86400000);diff%=86400000;
+  const hours=Math.floor(diff/3600000);diff%=3600000;
+  const minutes=Math.floor(diff/60000);const seconds=Math.floor((diff%60000)/1000);
+  $('doomdays').textContent=String(days).padStart(2,'0');
+  $('doomhours').textContent=String(hours).padStart(2,'0');
+  $('doomminutes').textContent=String(minutes).padStart(2,'0');
+  $('doomseconds').textContent=String(seconds).padStart(2,'0');
+  $('doomtarget').textContent='TARGET // 17 DEC 2026 · 00:00 LOCAL TIME';
+ }
+}
+$('eventname').value='';$('eventdate').value=DOOM_EVENT.date;
+$('addcount').onclick=()=>{
+ const name=$('eventname').value.trim(),date=$('eventdate').value;
+ if(!name||!date)return;
+ events.push({name,date});$('eventname').value='';$('eventdate').value='';saveEvents();
+};
+renderEvents();tickCountdowns();setInterval(tickCountdowns,1000);setInterval(renderEvents,60000);
+let audio=null,osc=null,gain=null;
+$('tonebtn').onclick=()=>{
+ if(!audio){audio=new (window.AudioContext||window.webkitAudioContext)();osc=audio.createOscillator();gain=audio.createGain();osc.type='sine';osc.frequency.value=174;gain.gain.value=0.025;osc.connect(gain);gain.connect(audio.destination);osc.start();$('tonebtn').textContent='Ⅱ Stop ambient tone';}
+ else if(audio.state==='running'){audio.suspend();$('tonebtn').textContent='▶ Resume ambient tone';}
+ else{audio.resume();$('tonebtn').textContent='Ⅱ Stop ambient tone';}
+};
+</script>
+</body>
+</html>
